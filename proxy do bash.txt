@@ -1,0 +1,16 @@
+# Detecta proxy do Windows e configura no Git Bash
+win_proxy=$(powershell -Command "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings').ProxyServer" | tr -d '\r')
+
+if [ -n "$win_proxy" ]; then
+    echo "Proxy detectado no Windows: $win_proxy"
+
+    # Caso o proxy venha como "192.168.0.1:8080"
+    export http_proxy="http://$win_proxy"
+    export https_proxy="http://$win_proxy"
+
+    # Aplica no Git também
+    git config --global http.proxy "http://$win_proxy"
+    git config --global https.proxy "http://$win_proxy"
+else
+    echo "Nenhum proxy configurado no Windows."
+fi
